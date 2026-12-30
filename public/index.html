@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<title>Minha faculdade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ff6b1a"><meta name="robots" content="noindex">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icone-192.png"><link rel="apple-touch-icon" href="/icone-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f0c18);--ink:light-dark(#35102a,#ffeede);--hot:#ff6b1a;--on:#2b0b21;--soft:light-dark(#ffe9d9,#3a1a2e);--line:light-dark(#ecd5c8,#54304a);--mute:light-dark(#78536a,#d3aebf);--btn:light-dark(#35102a,#ffeede);--btnt:light-dark(#fff,#35102a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;overflow-x:clip;padding-bottom:88px}
+.w{max-width:760px;margin:auto;padding-inline:20px}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.2;margin:28px 0 8px}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 16px;background:var(--soft)}
+button.main{background:var(--btn);color:var(--btnt);font-weight:600}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}a{color:inherit}
+[hidden]{display:none!important}small,.m{font-size:14px;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--hot);color:var(--on);padding:20px 0 26px}
+header h1{font-size:18px;font-weight:600}
+#num{font-size:clamp(84px,27vw,150px);font-weight:700;line-height:.95;letter-spacing:-.04em;margin-top:14px}
+#num span{font-size:.3em;letter-spacing:0;margin-left:.2em}
+#what{font-size:24px;font-weight:600;line-height:1.15;margin-top:6px}#when{margin-top:6px}
+#week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:20px}
+#week div{text-align:center;border-radius:12px;padding:6px 0;background:#ffffff40;font-size:13px}
+#week b{display:block;font-size:20px;line-height:1.2}#week .has{background:var(--on);color:#fff}
+.hd{display:flex;justify-content:space-between;align-items:center}.hd button{background:#ffffff40}
+</style>
+<div id="app" hidden>
+<header><div class="w"><div class="hd"><h1>Minha faculdade</h1><button id="aj">Ajustes</button></div><p id="num">…</p><p id="what">Carregando seus prazos</p><p id="when"></p><div id="week" aria-label="Próximos sete dias"></div></div></header>
+<style>
+.it{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.it h3{font-size:17px;line-height:1.25;font-weight:600}.it.ok h3{text-decoration:line-through;opacity:.65}
+.ck{width:44px;height:44px;padding:0;border-radius:50%;background:none;border:2px solid var(--mute);display:grid;place-items:center}
+.ck[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}.ck svg{width:22px;opacity:0}.ck[aria-pressed=true] svg{opacity:1}
+.left{font-weight:700;font-size:15px;text-align:right;padding:3px 10px;border-radius:9px;background:var(--soft)}.left.now{background:var(--hot);color:var(--on)}
+.it .a{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:2px}.it .a>*{min-height:44px;display:inline-flex;align-items:center;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}.top h2{margin:0}
+.di{padding:16px 0;border-bottom:1px solid var(--line)}.di div{display:flex;justify-content:space-between;gap:12px}.di h3{font-size:17px;font-weight:600;line-height:1.25}.di b{font-size:20px}
+.bar{height:10px;border-radius:9px;background:var(--soft);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
+.empty{padding:20px 0;color:var(--mute)}
+</style>
+<main class="w">
+<section id="v-prazos"><div class="dica" id="dica" hidden><p id="dicat"></p><button id="dicab">Abrir ajustes</button></div><div class="top"><h2>Provas e entregas</h2><button class="main" id="add">Adicionar</button></div><div id="pend"></div><div id="lateBox" hidden><h2>Prazo encerrado</h2><div id="late"></div></div><div id="doneBox" hidden><h2>Feitas</h2><div id="done"></div></div></section>
+<section id="v-disciplinas" hidden><h2>Disciplinas</h2><div id="disc"></div></section>
+<section id="v-mensalidades" hidden><h2>Mensalidades</h2><p class="m" id="vencTxt"></p><div id="mens"></div><p class="m" style="margin-top:16px">O portal não mostra boletos. Marque aqui quando pagar.</p></section>
+<p class="m" id="sync" style="margin-top:28px"></p>
+</main>
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:2}
+nav div{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));max-width:760px;margin:auto}
+nav a{display:grid;place-items:center;height:60px;text-decoration:none;font-size:15px;color:var(--mute)}nav a[aria-current]{color:var(--ink);font-weight:700;box-shadow:inset 0 4px var(--hot)}
+dialog{border:0;border-radius:20px;padding:22px;width:min(440px,calc(100vw - 24px));background:var(--bg);color:var(--ink)}dialog::backdrop{background:#1f0c18b3}
+dialog h2{margin:0 0 10px}label{display:block;margin-top:12px;font-size:15px}
+dialog input,dialog select{display:block;width:100%;min-height:46px;margin-top:4px;font-size:16px;padding:8px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg)}
+.row{display:flex;gap:10px;margin-top:20px;flex-wrap:wrap}.row .main{flex:1}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--btn);color:var(--btnt);border-radius:14px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:10px;width:max-content;max-width:calc(100vw - 24px);z-index:3}#toast button{background:none;text-decoration:underline;font-weight:600}
+</style>
+<nav aria-label="Seções"><div><a href="#prazos">Prazos</a><a href="#disciplinas">Disciplinas</a><a href="#mensalidades">Mensalidades</a></div></nav>
+<dialog id="dlg" aria-labelledby="dt"><form id="f"><h2 id="dt">Novo prazo</h2>
+<label for="titulo">O que é<input id="titulo" required maxlength="120"></label>
+<label for="disciplina">Disciplina<input id="disciplina" maxlength="100"></label>
+<label for="tipo">Tipo<select id="tipo"><option>Prova</option><option>Atividade</option><option>Outro</option></select></label>
+<label for="dia">Data<input id="dia" type="date" required></label><label for="hora">Hora<input id="hora" type="time" required></label>
+<div class="row"><button class="main">Salvar</button><button type="button" id="cancel">Cancelar</button><button type="button" id="del">Excluir</button></div></form></dialog>
+</div>
+<style>
+#porta{min-height:100dvh;background:var(--hot);color:var(--on);display:grid;align-content:center;padding:32px 0}
+#porta h1{font-size:44px;line-height:1;font-weight:700}#porta p{margin-top:10px}#porta input{display:block;width:100%;min-height:50px;margin-top:4px;padding:8px 14px;border:0;border-radius:12px;background:#fff;color:var(--on)}
+#porta button{width:100%;margin-top:20px;min-height:52px;background:var(--on);color:#fff;font-weight:600}#pe{font-weight:600;min-height:24px}
+#ajd{max-height:88dvh;overflow:auto}#ajd h3{margin:22px 0 4px;font-size:18px}#ajd button{margin-top:10px}#cod{width:100%;min-height:84px;margin-top:10px;padding:10px;border-radius:10px;border:1px solid var(--mute);background:var(--soft);font-size:14px;word-break:break-all}#ajd ol{margin:8px 0 0;padding-left:20px}
+.dica{background:var(--soft);border-radius:14px;padding:14px 16px;margin-top:20px}.dica button{margin-top:8px;background:var(--btn);color:var(--btnt)}
+</style>
+<div id="porta" hidden><form class="w" id="pf" style="width:min(440px,100%)"><h1>Minha faculdade</h1><p id="pt"></p>
+<label for="email">E-mail<input id="email" type="email" autocomplete="username" required></label><label for="senha">Senha<input id="senha" type="password" minlength="8" required></label><p id="pe" role="alert"></p><button id="pb">Entrar</button></form></div>
+<dialog id="ajd" aria-labelledby="ajt"><h2 id="ajt">Ajustes</h2>
+<h3>Avisos neste celular</h3><p class="m" id="avt">Um aviso 7 dias antes de cada prazo e mensalidade.</p><button class="main" id="avb">Ligar avisos</button>
+<h3>Extensão do Chrome</h3><p class="m" id="ext"></p><ol class="m"><li>No computador, <a href="/extensao.zip" download>baixe a extensão</a> e extraia o arquivo.</li><li>No Chrome, abra chrome://extensions, ligue o Modo do desenvolvedor e use Carregar sem compactação.</li><li>Gere o código abaixo e cole na extensão.</li></ol><button id="gc">Gerar código de conexão</button><div id="codb" hidden><textarea id="cod" readonly aria-label="Código de conexão"></textarea><button id="cc">Copiar código</button><p class="m">Guarde só para você. Gerar outro cancela este.</p></div>
+<h3>Mensalidade</h3><label for="dv">Dia do vencimento<input id="dv" type="number" min="1" max="31"></label><button id="dvb">Salvar dia</button>
+<div class="row"><button id="ajf" class="main">Fechar</button><button id="sair">Sair da conta</button></div></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Desfazer</button></div>
+<script src="/app.js"></script></body></html>
