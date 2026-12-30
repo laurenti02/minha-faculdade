@@ -1,5 +1,7 @@
 # Minha faculdade
 
+**No ar:** https://minha-faculdade-ten.vercel.app
+
 App de prazos, disciplinas e mensalidades, com avisos no celular 7 dias antes.
 
 - `public/` telas do app instalável; `api/index.js` servidor; `extensao/` extensão do Chrome que lê o portal da ETEP.
