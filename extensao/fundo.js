@@ -1,7 +1,7 @@
 importScripts('ler.js');
 const BASE = 'https://etepead.grupoa.education/plataforma/', guarda = chrome.storage.local;
 let rodando = false;
-const estado = (texto, erro = false) => guarda.set({ estado: { texto, erro, em: Date.now() } });
+const estado = (texto, erro = false, lendo = false) => guarda.set({ estado: { texto, erro, lendo, em: Date.now() } });
 const hoje = () => new Date().toLocaleDateString('sv-SE');
 // Segue assim que o endereço muda; quem espera o conteúdo aparecer são as funções de ler.js.
 async function ir(tab, url) {
@@ -16,13 +16,13 @@ async function atualizar() {
   if (rodando) return; rodando = true; let tab;
   try {
     const { codigo } = await guarda.get('codigo'); if (!codigo) throw new Error('Cole o código de conexão primeiro.');
-    const [app, chave] = codigo.split('|'); await guarda.set({ tentou: Date.now() }); await estado('Lendo suas disciplinas…');
+    const [app, chave] = codigo.split('|'); await guarda.set({ tentou: Date.now() }); await estado('Lendo suas disciplinas…', false, true);
     tab = (await chrome.tabs.create({ url: 'about:blank', active: false })).id;
     await ir(tab, BASE + 'my-enrollments/courses');
     const cursos = await rodar(tab, lerCursos); if (!cursos?.length) throw new Error('Não achei suas disciplinas. Entre no portal da ETEP e tente de novo.');
     const abertos = cursos.filter(x => x.encerra && x.encerra >= hoje()), alvo = abertos.filter(x => !x.institucional && x.progresso < 100).slice(0, 25), itens = []; let falhas = 0;
     for (const [i, x] of alvo.entries()) {
-      await estado(`Lendo ${i + 1} de ${alvo.length}: ${x.nome}`);
+      await estado(`Lendo ${i + 1} de ${alvo.length}: ${x.nome}`, false, true);
       try { await ir(tab, BASE + 'course/' + x.id); const l = await rodar(tab, lerDisciplina, [x.id]); if (!l) falhas++; else itens.push(...l.filter(y => y.prazo >= hoje()).map(y => ({ ...y, disciplina: x.nome }))); } catch { falhas++; }
     }
     const lista = (abertos.some(x => !x.institucional) ? abertos.filter(x => !x.institucional) : cursos).map(({ id, nome, encerra, progresso }) => ({ id, nome, encerra, progresso }));
@@ -36,7 +36,8 @@ async function atualizar() {
 }
 chrome.runtime.onMessage.addListener((m, de, resp) => {
   if (m.tipo === 'agora') atualizar();
-  // Ao abrir o portal: no máximo uma leitura a cada 12 horas, com 1 hora de pausa entre tentativas.
-  if (m.tipo === 'abriu') guarda.get(['codigo', 'ultima', 'tentou']).then(s => { if (s.codigo && Date.now() - (s.ultima || 0) > 432e5 && Date.now() - (s.tentou || 0) > 36e5) atualizar(); });
+  // Só lê enquanto você usa: a cada 30 minutos no portal e 10 minutos ao abrir o app.
+  const pausa = { portal: 18e5, app: 6e5 }[m.tipo];
+  if (pausa) guarda.get(['codigo', 'tentou']).then(s => { if (s.codigo && Date.now() - (s.tentou || 0) > pausa) atualizar(); });
   resp(true);
 });

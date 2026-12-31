@@ -25,7 +25,7 @@ function draw(){if(!loaded)return;const n=new Date(),s=[...itens].filter(x=>x.pr
  $('disc').innerHTML=[...discs].sort((a,b)=>String(a.encerra||'9').localeCompare(String(b.encerra||'9'))).map(x=>{const p=Math.max(0,Math.min(100,+x.progresso||0));return `<article class="di"><div><h3>${esc(x.nome)}</h3><b>${p}%</b></div><div class="bar" style="display:block"><i style="width:${p}%"></i></div><div><span class="m">${x.encerra?'Encerra em '+esc(String(x.encerra).slice(0,10).split('-').reverse().join('/')):'Sem data limite'}</span><span class="m">${link(x.link)}</span></div></article>`}).join('')||'<p class="empty">As disciplinas aparecem depois que você conectar a extensão do Chrome.</p>';
  $('vencTxt').textContent=cfg.diaVencimento?'Vencem todo dia '+cfg.diaVencimento+'.':'';
  $('mens').innerHTML=ms.map(m=>{const x=days(m.d,n),nm=m.d.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});return `<article class="it ${m.pago?'ok':''}"><button class="ck" data-pg="${m.k}" aria-pressed="${m.pago}" aria-label="${m.pago?'Desmarcar':'Marcar como paga'}: ${nm}">${tick}</button><div><h3>${nm[0].toUpperCase()+nm.slice(1)}</h3><p>${fmt(m.d)}</p></div>${m.pago?'<span class="m">Paga</span>':`<span class="left ${x<=7?'now':''}">${x<0?'Venceu':left(m.d,n)}</span>`}</article>`}).join('');
- $('sync').textContent=cfg.ultimaConferencia?'Portal conferido em '+D(cfg.ultimaConferencia).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. Ele é conferido quando você abre o portal no Chrome do computador.':''}
+ $('sync').textContent=cfg.ultimaConferencia?'Portal conferido em '+D(cfg.ultimaConferencia).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})+'. Ele é conferido quando você usa o app ou o portal no Chrome do computador.':''}
 function toast(t,u){$('tt').textContent=t;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,7000)}
 async function save(fn,msg,u){if(!db)return toast('Sem conexão. Nada foi salvo.');try{await fn();toast(msg,u)}catch(e){toast(e.message||'Não deu para salvar. Tente de novo.')}}
 const now=()=>{const d=new Date();return key(d)+'T'+p2(d.getHours())+':'+p2(d.getMinutes())};
@@ -65,6 +65,10 @@ acao('cc',async()=>{await navigator.clipboard.writeText($('cod').value);$('cc').
 acao('dvb',async()=>{await gravar('config/geral','update',{diaVencimento:+$('dv').value});$('ajd').close();toast('Dia salvo')});
 acao('sair',async()=>{const r=await navigator.serviceWorker?.getRegistration();await (await r?.pushManager?.getSubscription())?.unsubscribe();await api('sair',{});location.reload()});
 const ajustes=()=>{$('dv').value=cfg.diaVencimento||15;$('codb').hidden=true;dica();$('ajd').showModal()};$('aj').onclick=$('dicab').onclick=ajustes;$('ajf').onclick=()=>$('ajd').close();
+// Conversa com a extensão, quando ela está instalada neste Chrome.
+let lendo=false;document.addEventListener('mf-estado',e=>{let s={};try{s=JSON.parse(e.detail)}catch(x){}const era=lendo;lendo=!!s.lendo&&Date.now()-s.em<18e4;$('at').hidden=false;$('at').disabled=lendo;$('ats').textContent=lendo||s.erro?String(s.texto||''):'';if(era&&!lendo&&loaded){carregar().catch(()=>{});if(!s.erro)toast('Prazos atualizados')}});
+$('at').onclick=()=>{$('at').disabled=true;$('ats').textContent='Começando a leitura…';document.dispatchEvent(new CustomEvent('mf-atualizar'))};document.dispatchEvent(new CustomEvent('mf-ola'));
+setInterval(()=>{if(!document.hidden&&loaded&&!document.querySelector('dialog[open]'))carregar().catch(()=>{})},60000);
 navigator.serviceWorker?.register('/sw.js').catch(()=>{});
 setInterval(draw,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&loaded)carregar().catch(()=>{})});
 (async()=>{try{const e=await api('estado');e.logado?await abrir():porta(e.temConta)}catch(e){porta(true);$('pe').textContent=e.message}})();

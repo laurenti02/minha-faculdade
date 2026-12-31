@@ -37,13 +37,13 @@ header h1{font-size:18px;font-weight:600}
 .ck[aria-pressed=true]{background:var(--hot);border-color:var(--hot);color:var(--on)}.ck svg{width:22px;opacity:0}.ck[aria-pressed=true] svg{opacity:1}
 .left{font-weight:700;font-size:15px;text-align:right;padding:3px 10px;border-radius:9px;background:var(--soft)}.left.now{background:var(--hot);color:var(--on)}
 .it .a{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:2px}.it .a>*{min-height:44px;display:inline-flex;align-items:center;padding:0;background:none;text-decoration:underline;text-underline-offset:3px;font-size:15px}
-.top{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}.top h2{margin:0}
+.top{display:flex;justify-content:space-between;align-items:center;margin-top:24px;gap:12px}.top h2{margin:0}.bs{display:flex;gap:8px;flex:none}
 .di{padding:16px 0;border-bottom:1px solid var(--line)}.di div{display:flex;justify-content:space-between;gap:12px}.di h3{font-size:17px;font-weight:600;line-height:1.25}.di b{font-size:20px}
 .bar{height:10px;border-radius:9px;background:var(--soft);margin:10px 0 6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--hot)}
 .empty{padding:20px 0;color:var(--mute)}
 </style>
 <main class="w">
-<section id="v-prazos"><div class="dica" id="dica" hidden><p id="dicat"></p><button id="dicab">Abrir ajustes</button></div><div class="top"><h2>Provas e entregas</h2><button class="main" id="add">Adicionar</button></div><div id="pend"></div><div id="lateBox" hidden><h2>Prazo encerrado</h2><div id="late"></div></div><div id="doneBox" hidden><h2>Feitas</h2><div id="done"></div></div></section>
+<section id="v-prazos"><div class="dica" id="dica" hidden><p id="dicat"></p><button id="dicab">Abrir ajustes</button></div><div class="top"><h2>Provas e entregas</h2><span class="bs"><button id="at" hidden>Atualizar</button><button class="main" id="add">Adicionar</button></span></div><p class="m" id="ats" role="status"></p><div id="pend"></div><div id="lateBox" hidden><h2>Prazo encerrado</h2><div id="late"></div></div><div id="doneBox" hidden><h2>Feitas</h2><div id="done"></div></div></section>
 <section id="v-disciplinas" hidden><h2>Disciplinas</h2><div id="disc"></div></section>
 <section id="v-mensalidades" hidden><h2>Mensalidades</h2><p class="m" id="vencTxt"></p><div id="mens"></div><p class="m" style="margin-top:16px">O portal não mostra boletos. Marque aqui quando pagar.</p></section>
 <p class="m" id="sync" style="margin-top:28px"></p>
